@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Restaurant labour and ingredient planning demo</title><link rel="stylesheet" href="../../assets/base.css">
+<style>
+:root{--ink:#20261c;--mute:#5d6656;--line:#dde2d6;--bg:#f1f4ec;--leaf:#2f6b2a;--leaf-lt:#e3efd9;--am:#ffd65c;--am-dk:#7a5200;--red:#b3361b}
+body{font-family:"Bricolage Grotesque",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.3;font-variant-numeric:tabular-nums}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:12px 24px 8px}.top h1{font-size:23px;margin:0;font-weight:700}.top p{margin:0;color:var(--mute);font-size:16px}
+main{padding:0 24px 20px}
+.ctl{background:var(--leaf);color:#fff;border-radius:14px 14px 0 0;padding:12px 22px 14px;display:grid;grid-template-columns:auto 1fr;gap:4px 30px;align-items:center}
+.ctl label{font-size:18px;font-weight:600}.ctl output{grid-column:1;font-size:54px;font-weight:750;line-height:.95;letter-spacing:-.02em}.ctl .s{grid-column:2;grid-row:1/3}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px;background:none;margin:0;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:linear-gradient(90deg,#fff var(--p,0%),#ffffff4d var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:36px;border-radius:50%;background:var(--am);border:4px solid #fff;margin-top:-12px;box-shadow:0 1px 5px #0005}
+input[type=range]::-moz-range-track{height:12px;border-radius:6px;background:#ffffff4d}input[type=range]::-moz-range-progress{height:12px;border-radius:6px;background:#fff}input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--am);border:4px solid #fff}
+.ticks{position:relative;height:24px;font-size:16px;margin:0 18px}.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}.ticks .th{font-weight:650;color:var(--am)}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px}
+.sum div{padding:10px 22px 11px;border-right:1px solid var(--line);transition:background .35s}.sum div:last-child{border:0;border-radius:0 0 14px 0}.sum b{display:block;font-size:29px;font-weight:700;letter-spacing:-.01em;line-height:1.15}.sum span{font-size:16px;color:var(--mute)}.sum .chg{background:var(--am)}.sum .chg span{color:#4a3400}
+.g{display:grid;grid-template-columns:1fr 1.12fr;gap:14px;margin-top:14px;align-items:start}
+.c{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 18px}.c h2{margin:0 0 2px;font-size:19px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:17px}th{font-weight:500;font-size:15px;color:var(--mute);text-align:right;padding:3px 6px;border-bottom:1px solid var(--line)}td{padding:5.5px 6px;text-align:right;border-bottom:1px solid var(--line);transition:background .35s}tr:last-child td{border:0}th:first-child,td:first-child{text-align:left}
+tr.chg td{background:var(--am);font-weight:650}td.st{white-space:nowrap}
+.why{margin:10px 0 0;font-size:17px;padding:10px 12px;border-radius:10px;background:var(--leaf-lt)}.why b{font-weight:700}.why.hot{background:var(--am)}
+.mk{width:100%;background:var(--ink);color:#fff;border:0;border-radius:10px;padding:13px;font-weight:650;font-size:19px;margin-top:10px}
+.fine{color:var(--mute);font-size:15px;margin:10px 2px 0}
+dialog{border:0;border-radius:16px;padding:22px 26px;width:min(720px,94vw);color:var(--ink);box-shadow:0 20px 60px #0005}dialog::backdrop{background:#20261c99}
+dialog h2{margin:0;font-size:26px}dialog p{margin:4px 0 10px;color:var(--mute);font-size:17px}.ol{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;font-size:18px}.ol div{display:flex;justify-content:space-between;gap:8px;padding:7px 8px;border-bottom:1px solid var(--line)}.ol div.chg{background:var(--am);font-weight:650;border-radius:6px}
+.rota{background:var(--leaf-lt);border-radius:10px;padding:11px 14px;margin-top:12px;font-size:18px}.acts{display:flex;gap:10px;margin-top:14px}.acts button{flex:1;border-radius:10px;padding:12px;font-weight:650;border:1.5px solid var(--ink);background:#fff}.acts .p{background:var(--ink);color:#fff}
+@media(max-width:820px){main,.top{padding-left:12px;padding-right:12px}.top{flex-direction:column;gap:2px}.ctl{grid-template-columns:1fr}.ctl .s{grid-column:1;grid-row:auto}.g{grid-template-columns:1fr}.sum{grid-template-columns:1fr 1fr}.sum div{border-bottom:1px solid var(--line);padding:10px 14px}.c{padding:12px 10px}.ol{grid-template-columns:1fr}td,th{padding-left:4px;padding-right:4px}table{font-size:16px}}
+</style></head><body>
+<div class="top"><h1>Bistro Pellworth, weekend plan</h1><p>Demo data, fictional restaurant. Supplier cutoff: Thursday 16:00.</p></div>
+<main>
+<div class="ctl"><label for="sl">Saturday dinner bookings</label><output id="bk"></output><div class="s"><input type="range" id="sl" min="50" max="100" value="62"><div class="ticks"><span style="left:0">50</span><span class="th" id="th"></span><span style="left:100%">100</span></div></div></div>
+<div class="sum" id="sum"></div>
+<div class="g"><div class="c"><h2>Covers, prep and staff by service</h2><table id="sv"></table><p class="why" id="why"></p></div>
+<div class="c"><h2>Ingredients to order for Friday to Sunday</h2><table id="ing"></table><button class="mk" id="mk">Create order list</button></div></div>
+<p class="fine">Assumes 22 covers per server, 12 minutes of prep per dinner cover plus 3 hours fixed, and a 5% buffer on food. Costs and waste are illustrative.</p>
+</main>
+<dialog id="dl"></dialog>
+<script>
+// ---------- demo data and rules ----------
+const PER=22, ROTA=4, BASE=62, BUF=1.05;
+// kind l = lunch menu, d = dinner menu
+const SV=[['Friday lunch',24,10,'l',2,2],['Friday dinner',52,8,'d',3,3],['Saturday lunch',30,12,'l',2,2],['Saturday dinner',BASE,8,'d',ROTA,3],['Sunday lunch',46,10,'l',3,3]];
+// name, unit, lunch use per cover, dinner use per cover, in stock, pack size, pack name, price per pack, share of leftovers thrown away
+const IN=[['Sea bass fillets','fillets',.08,.30,8,10,'box of 10',58,.8],['Lamb shoulder','kg',0,.075,1.5,2.5,'2.5 kg joint',41,.5],['Chicken thighs','kg',.06,.045,2,5,'5 kg tray',34,.5],['Burrata','pieces',.14,.16,10,12,'case of 12',27,.8],['Potatoes','kg',.14,.16,18,10,'10 kg sack',11,.05],['Salad leaves','kg',.035,.025,1,1,'1 kg bag',9,.9],['Cream','litres',.03,.05,3,5,'5 l tub',18,.4]];
+const eur=n=>'€'+Math.round(n),$=s=>document.querySelector(s);
+function plan(b){const sv=SV.map((s,i)=>{const bk=i==3?b:s[1],c=bk+s[2];return{n:s[0],bk,c,k:s[3],need:Math.max(2,Math.ceil(c/PER)),rota:s[4],prep:3+c*(s[3]=='d'?.2:.12)}});
+ const L=sv.filter(s=>s.k=='l').reduce((a,s)=>a+s.c,0),Dn=sv.filter(s=>s.k=='d').reduce((a,s)=>a+s.c,0);
+ const ing=IN.map(([n,u,l,d,st,pk,pn,pr,w])=>{const use=L*l+Dn*d,need=use*BUF,packs=Math.max(0,Math.ceil((need-st)/pk-1e-9)),over=st+packs*pk-use;return{n,u,use,need,st,packs,pn,pr,waste:over*pr/pk*w}});
+ return{sv,ing,cost:ing.reduce((a,i)=>a+i.packs*i.pr,0),waste:ing.reduce((a,i)=>a+i.waste,0),covers:sv.reduce((a,s)=>a+s.c,0)}}
+const P0=plan(BASE),TH=ROTA*PER-8+1; // first booking count that needs one more server
+let P=P0;
+function draw(){const b=+$('#sl').value;P=plan(b);const s=P.sv[3],ch=P.ing.map((x,i)=>x.packs-P0.ing[i].packs),nch=ch.filter(Boolean).length,ex=s.need-ROTA;
+ $('#sl').style.setProperty('--p',(b-50)*2+'%');$('#bk').textContent=b;$('#th').style.left=(TH-50)*2+'%';$('#th').textContent=TH+': one more server';
+ const dw=P.waste-P0.waste;
+ $('#sum').innerHTML=[[s.c+' covers','Saturday dinner, with walk-ins',b!=BASE&&0],[s.need+' servers',ex>0?`${ex} more than the rota`:'Matches the rota',ex>0],[nch?`${nch} orders change`:'No order changes',nch?`${P.cost>=P0.cost?'+':'-'}${eur(Math.abs(P.cost-P0.cost))} food cost`:`${eur(P.cost)} food order`,nch>0],[eur(P.waste)+' waste',b==BASE?'Estimate for the weekend':`Estimate, was ${eur(P0.waste)}`,0]].map(([a,t,h])=>`<div class="${h?'chg':''}"><b>${a}</b><span>${t}</span></div>`).join('');
+ $('#sv').innerHTML='<tr><th>Service</th><th>Booked</th><th>Covers</th><th>Prep</th><th>Servers</th></tr>'+P.sv.map(x=>`<tr class="${x.need>x.rota?'chg':''}"><td>${x.n}</td><td>${x.bk}</td><td>${x.c}</td><td>${x.prep.toFixed(1)} h</td><td class="st">${x.need>x.rota?`${x.rota} + ${x.need-x.rota}`:x.need}</td></tr>`).join('');
+ $('#why').className='why'+(ex>0?' hot':'');$('#why').innerHTML=ex>0?`<b>Why one more person:</b> ${s.c} covers at ${PER} per server is ${(s.c/PER).toFixed(1)} servers. The rota has ${ROTA}.`:`<b>Rota is fine:</b> ${s.c} covers at ${PER} per server is ${(s.c/PER).toFixed(1)}. The rota has ${ROTA}.`;
+ const f=n=>n>=20?Math.round(n):(Math.round(n*10)/10);
+ $('#ing').innerHTML='<tr><th>Ingredient</th><th>Needed</th><th>In stock</th><th>Order</th></tr>'+P.ing.map((x,i)=>`<tr class="${ch[i]?'chg':''}"><td>${x.n}</td><td>${f(x.need)} ${x.u}</td><td>${x.st}</td><td class="st">${ch[i]?`${P0.ing[i].packs} to ${x.packs}`:x.packs} x ${x.pn}</td></tr>`).join('');}
+$('#sl').oninput=draw;
+$('#mk').onclick=()=>{const s=P.sv[3];$('#dl').innerHTML=`<h2>Order list, ready to send</h2><p>For ${s.bk} bookings on Saturday. Place before Thursday 16:00.</p><div class="ol">${P.ing.map((x,i)=>`<div class="${x.packs!=P0.ing[i].packs?'chg':''}"><span>${x.n}</span><span>${x.packs} x ${x.pn}</span></div>`).join('')}<div><b>Total, illustrative</b><b>${eur(P.cost)}</b></div></div><div class="rota"><b>Rota:</b> Saturday dinner needs ${s.need} servers${s.need>ROTA?`, so call in ${s.need-ROTA} more`:''}.</div><div class="acts"><button onclick="this.closest('dialog').close()">Back to the plan</button><button class="p" id="cp">Copy order list</button></div>`;$('#dl').showModal();$('#cp').onclick=e=>{const t=P.ing.map(x=>`${x.packs} x ${x.pn} ${x.n}`).join('\n');navigator.clipboard?.writeText(t).catch(()=>{});e.target.textContent='Order list copied'}};
+draw();
+</script></body></html>
