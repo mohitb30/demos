@@ -1,0 +1,64 @@
+name: Record and publish demos
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg imagemagick
+          npm i --no-save playwright@1.63.0 @fontsource-variable/{inter,instrument-sans,bricolage-grotesque,figtree,ibm-plex-sans} @fontsource/marcellus
+          npx playwright install --with-deps chromium
+      - name: Lay out the site
+        run: |
+          mkdir -p site/assets/{fonts,img} site/{hotel-pricing,restaurant-planning,direct-bookings,pump-leads} out
+          for a in hotel-pricing restaurant-planning hotel-booking lead-list; do mkdir -p site/apps/$a; cp app-$a.html site/apps/$a/index.html; done
+          cp base.css site/assets/; cp stage.html site/
+          for p in inter instrument-sans bricolage-grotesque figtree ibm-plex-sans; do cp node_modules/@fontsource-variable/$p/files/$p-latin-wght-normal.woff2 site/assets/fonts/; done
+          cp node_modules/@fontsource/marcellus/files/marcellus-latin-400-normal.woff2 site/assets/fonts/
+          get() { curl -sSf "https://images.unsplash.com/photo-$1?w=1100&q=72&fm=jpg" -o site/assets/img/$2.jpg; }
+          get 1501117716987-c8c394bb29df sea
+          get 1522771739844-6a9f6d5f14af harbour
+          get 1631049307264-da0ec9d70304 garden
+      - name: Record the videos
+        run: |
+          python3 -m http.server 8801 --bind 127.0.0.1 --directory site > /dev/null 2>&1 &
+          sleep 2
+          (node rec.mjs hotel-pricing && node rec.mjs pump-leads) & A=$!
+          (node rec.mjs restaurant-planning && node rec.mjs direct-bookings) & B=$!
+          wait $A && wait $B
+      - name: Thumbnails and pages
+        run: |
+          still() {
+            T=$(python3 -c "import json;print(json.load(open('out/$1.json'))['marks']['$2']-.1)")
+            ffmpeg -y -loglevel error -ss $T -i out/$1.mp4 -frames:v 1 -vf scale=1280:720:flags=lanczos -q:v 4 site/$1/poster.jpg
+            convert site/$1/poster.jpg -fill '#16181ae6' -draw 'circle 640,330 640,268' -fill white -draw 'path "M 620,296 L 620,364 L 676,330 Z"' -quality 80 site/$1/thumb.jpg
+            cp out/$1.mp4 site/$1/$1.mp4
+          }
+          still hotel-pricing decision; still restaurant-planning drag; still direct-bookings dock; still pump-leads tick
+          rm site/stage.html
+          python3 build_pages.py
+          ls -la site site/*/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
